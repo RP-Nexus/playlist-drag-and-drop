@@ -14,9 +14,11 @@ Hooks.once('init', async function() {
 	document.ondragover = (e) => {clientX = e.clientX; clientY = e.clientY;};
 });
 
-Hooks.on("renderPlaylistDirectory", (app, html, data) => {
-	const soundElements = html.find('li.sound.flexrow');
-	soundElements.each((index, el) => {
+Hooks.on("renderPlaylistDirectory", (app, html) => {
+	// V13+ passes a raw HTMLElement (ApplicationV2); older versions passed jQuery
+	const root = html instanceof HTMLElement ? html : html[0];
+	const soundElements = root.querySelectorAll('li[data-sound-id]');
+	soundElements.forEach((el) => {
 		try {
 			const dataSoundId = el.getAttribute('data-sound-id');
 
@@ -53,6 +55,14 @@ const checkHotKeyRequirements = (e) => {
 };
 
 const addSoundToSoundLayer = (dataSoundId, e) => {
+	if (!canvas?.ready || !canvas.scene) return;
+
+	// Only create a sound if the drop landed on the canvas
+	const [px, py] = [e.clientX || clientX, e.clientY || clientY];
+	const dropTarget = document.elementFromPoint(px, py);
+	const canvasEl = canvas.app.canvas ?? canvas.app.view;
+	if (dropTarget !== canvasEl) return;
+
 	const soundPath = getSoundPathFromId(dataSoundId);
 
 	if (!soundPath) {
@@ -61,7 +71,6 @@ const addSoundToSoundLayer = (dataSoundId, e) => {
 	}
 
 	var data = {
-        t: "l",
 		x: 0,
 		y: 0,
         path: soundPath,
@@ -73,7 +82,7 @@ const addSoundToSoundLayer = (dataSoundId, e) => {
 
 	convertXYtoCanvas(data, e);
 	canvas.scene.createEmbeddedDocuments('AmbientSound', [data], {});
-	canvas.layers[8].activate();
+	canvas.sounds.activate();
 };
 
 const getSoundPathFromId = (soundId) => {
@@ -88,7 +97,7 @@ const getSoundPathFromId = (soundId) => {
 
 const convertXYtoCanvas = (data, event) => {
     const [x, y] = [event.clientX || clientX, event.clientY || clientY];
-    const t = canvas.stage.worldTransform;
-    data.x = (x - t.tx) / canvas.stage.scale.x;
-    data.y = (y - t.ty) / canvas.stage.scale.y;
+    const point = canvas.canvasCoordinatesFromClient({x, y});
+    data.x = point.x;
+    data.y = point.y;
 };

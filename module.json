@@ -13,8 +13,10 @@
   ],
   "esmodules": ["scripts/playlist-drag-and-drop.js"],
   "styles": ["styles/playlist-drag-and-drop.css"],
-  "minimumCoreVersion": "0.8.6",
-  "compatibleCoreVersion": "0.8.8",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
   "url": "https://github.com/gsimon2/playlist-drag-and-drop",
   "bugs": "https://github.com/gsimon2/playlist-drag-and-drop/issues",
 	"changelog": "https://github.com/gsimon2/playlist-drag-and-drop/releases",
